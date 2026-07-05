@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf1dc" />
+  <title>Leerlingtaken Systeem · v9.1 prototype</title>
+  <style>
+    :root{
+      --cream:#faf0d8;
+      --cream2:#fff6e4;
+      --paper:#fffdf8;
+      --card:#fffefd;
+      --ink:#111936;
+      --muted:#66708a;
+      --line:#ead9b7;
+      --line2:#dec99b;
+      --pink:#d94f9f;
+      --pink2:#ec76bb;
+      --blue:#61c7de;
+      --blue2:#1591bf;
+      --green:#4ec979;
+      --green2:#15944b;
+      --yellow:#ffd98b;
+      --orange:#ffa65d;
+      --purple:#b99aff;
+      --red:#d94b63;
+      --shadow:0 18px 42px rgba(76,51,14,.105);
+      --shadow2:0 8px 18px rgba(76,51,14,.075);
+      --navW:244px;
+      --safeBottom:env(safe-area-inset-bottom,0px);
+      --r:30px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      min-height:100svh;
+      background:
+        radial-gradient(circle at 92% -6%, rgba(98,213,230,.42), transparent 32vw),
+        radial-gradient(circle at 12% 8%, rgba(232,95,175,.15), transparent 28vw),
+        linear-gradient(180deg,var(--cream),#fff8ea 72%,#fffaf1);
+      color:var(--ink);
+      font-family: ui-rounded, Inter, "Aptos", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    button,input,textarea,select{font:inherit}
+    button{
+      border:1px solid rgba(234,217,183,.9);
+      border-radius:999px;
+      background:var(--paper);
+      color:var(--ink);
+      min-height:44px;
+      padding:11px 15px;
+      font-weight:900;
+      cursor:pointer;
+      box-shadow:0 9px 18px rgba(76,51,14,.07);
+      touch-action:manipulation;
+    }
+    button:active{transform:translateY(1px)}
+    .primary{background:linear-gradient(135deg,var(--pink),#ee72bb);color:white;border-color:transparent;box-shadow:0 12px 25px rgba(232,95,175,.24)}
+    .success{background:linear-gradient(135deg,#49c975,#8cf1ad);color:#0f3c22;border-color:transparent}
+    .danger{background:#fff0f3;color:#a51738;border-color:#ffc4d1}
+    .ghost{background:rgba(255,253,248,.72);box-shadow:none}
+    .tiny{min-height:34px;padding:7px 11px;font-size:13px}
+    input,textarea,select{
+      width:100%;
+      min-height:44px;
+      border:1px solid var(--line2);
+      border-radius:18px;
+      background:#fffefa;
+      color:var(--ink);
+      padding:11px 13px;
+      outline:none;
+      font-weight:760;
+    }
+    textarea{min-height:88px;resize:vertical;line-height:1.38}
+    input:focus,textarea:focus,select:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(232,95,175,.13)}
+    .muted{color:var(--muted);font-weight:760;line-height:1.38}
+    .mini{font-size:12px;color:var(--muted);font-weight:850}
+    .hidden{display:none!important}
+
+    .auth{
+      min-height:100svh;
+      display:grid;
+      place-items:center;
+      padding:18px;
+    }
+    .auth-card{
+      width:min(1060px,100%);
+      display:grid;
+      gap:18px;
+    }
+    .auth-hero{
+      position:relative;
+      overflow:hidden;
+      min-height:318px;
+      border-radius:32px;
+      padding:28px;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 83% 14%, rgba(255,255,255,.7) 0 78px, transparent 79px),
+        linear-gradient(135deg,#ffe2a4 0%,#ffd8e9 48%,#b5eff7 100%);
+      border:2px solid rgba(255,255,255,.78);
+      box-shadow:var(--shadow);
+    }
+    .auth-hero:before{
+      content:"";
+      position:absolute;
+      right:-86px;
+      bottom:-120px;
+      width:310px;
+      height:310px;
+      border-radius:50%;
+      background:rgba(255,255,255,.38);
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:1000;
+      letter-spacing:-.03em;
+      font-size:23px;
+    }
+    .brand-mark{
+      width:48px;
+      height:48px;
+      border-radius:17px;
+      display:grid;
+      place-items:center;
+      color:#fff;
+      background:linear-gradient(135deg,#172044,#294b7b 52%,var(--blue));
+      box-shadow:0 11px 20px rgba(24,43,82,.22);
+    }
+    .auth-hero h1{margin:54px 0 8px;font-size:clamp(40px,7.4vw,76px);line-height:.92;letter-spacing:-.065em}
+    .auth-hero p{max-width:640px;margin:0;color:#39445c;font-weight:770}
+    .auth-panel{
+      background:rgba(255,253,248,.78);
+      border:1px solid var(--line);
+      border-radius:26px;
+      padding:18px;
+      box-shadow:var(--shadow2);
+    }
+    .login-grid{display:grid;gap:10px;margin-top:12px}
+    .login-row{
+      display:grid;
+      grid-template-columns:50px 1fr auto;
+      gap:12px;
+      align-items:center;
+      padding:11px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.82);
+      border-radius:24px;
+    }
+    .avatar{
+      width:50px;
+      height:50px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      font-size:24px;
+      background:linear-gradient(135deg,#ffe1a8,#ffd5ec);
+      box-shadow:inset 0 0 0 2px rgba(255,255,255,.72);
+      flex:0 0 auto;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      border-radius:999px;
+      padding:5px 9px;
+      font-size:12px;
+      font-weight:950;
+      background:#fff3d7;
+      color:#765310;
+      border:1px solid #f0dba8;
+    }
+    .pill.teacher{background:#ffe1f2;color:#9d226b;border-color:#ffc2e2}
+    .pill.student{background:#e7fbef;color:#17743b;border-color:#bdf0cf}
+
+    .layout{display:none}
+    .layout.active{display:block}
+    .side{
+      display:none;
+      position:fixed;
+      inset:0 auto 0 0;
+      width:var(--navW);
+      padding:24px 20px;
+      background:linear-gradient(180deg,rgba(255,246,221,.86),rgba(255,239,198,.62));
+      border-right:1px solid var(--line);
+      z-index:40;
+    }
+    .side .brand{font-size:19px}
+    .side .brand-mark{width:44px;height:44px}
+    .nav{display:grid;gap:9px;margin-top:34px}
+    .nav button{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      justify-content:flex-start;
+      text-align:left;
+      box-shadow:none;
+      background:transparent;
+      border-color:transparent;
+    }
+    .nav button.active{background:linear-gradient(135deg,var(--pink),#d94f9f);color:#fff;box-shadow:0 10px 22px rgba(217,79,159,.22)}
+    .side-user{
+      position:absolute;
+      left:18px;
+      right:18px;
+      bottom:22px;
+      display:grid;
+      gap:10px;
+      padding:13px;
+      border-radius:24px;
+      background:rgba(255,253,248,.72);
+      border:1px solid var(--line);
+      box-shadow:0 9px 22px rgba(76,51,14,.08);
+    }
+    .side-user-top{display:flex;gap:10px;align-items:center;min-width:0}
+    .side-user .avatar{width:42px;height:42px;font-size:20px}
+    .side-user-name{font-weight:1000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .side-user-role{font-size:11px;color:var(--muted);font-weight:950;text-transform:uppercase;letter-spacing:.05em}
+
+    .app{
+      max-width:1240px;
+      margin:0 auto;
+      padding:14px 14px calc(92px + var(--safeBottom));
+    }
+    .top-mobile{
+      position:sticky;
+      top:0;
+      z-index:30;
+      padding:10px 0;
+      background:linear-gradient(180deg,rgba(251,241,220,.97),rgba(251,241,220,.80),transparent);
+      backdrop-filter:blur(10px);
+    }
+    .top-card{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-radius:24px;
+      padding:9px;
+      background:rgba(255,253,248,.86);
+      border:1px solid var(--line);
+      box-shadow:0 9px 22px rgba(76,51,14,.07);
+    }
+    .top-id{display:flex;align-items:center;gap:9px;min-width:0}
+    .top-id .brand-mark{width:42px;height:42px;font-size:17px;border-radius:15px}
+    .top-title{font-weight:1000;font-size:18px;letter-spacing:-.04em;white-space:nowrap}
+    .top-sub{font-size:12px;color:var(--muted);font-weight:820;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+    .user{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      min-width:0;
+      background:#fff9eb;
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:6px 8px 6px 6px;
+      font-weight:900;
+    }
+    .user .avatar{width:36px;height:36px;font-size:18px}
+    .user-text{display:grid;line-height:1.05;min-width:0}
+    .user-name{max-width:145px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:1000}
+    .user-role{font-size:10px;color:#8b5678;font-weight:1000;text-transform:uppercase;letter-spacing:.06em}
+    .screen{display:none}
+    .screen.active{display:block}
+
+    .welcome{
+      margin:10px 0 18px;
+      border-radius:30px;
+      border:2px solid rgba(255,255,255,.72);
+      background:linear-gradient(135deg,#ffe3a8 0%,#ffd8ec 52%,#b8eff8 100%);
+      min-height:154px;
+      padding:18px;
+      box-shadow:var(--shadow);
+      display:grid;
+      gap:14px;
+      align-items:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .welcome:after{
+      content:"";
+      position:absolute;
+      right:-48px;
+      top:-58px;
+      width:210px;
+      height:210px;
+      border-radius:50%;
+      background:rgba(255,255,255,.36);
+    }
+    .welcome h1,.welcome h2{margin:0;font-size:clamp(32px,7.1vw,56px);line-height:.98;letter-spacing:-.065em;position:relative;z-index:1}
+    .welcome p{margin:8px 0 0;position:relative;z-index:1;color:#49546b;font-weight:780}
+    .welcome-actions{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap}
+    .kpis{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0}
+    .kpi{
+      background:rgba(255,253,248,.90);
+      border:1.5px solid var(--line);
+      border-radius:26px;
+      padding:14px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-height:82px;
+      box-shadow:var(--shadow2);
+    }
+    .icon-bubble{
+      width:50px;height:50px;border-radius:50%;
+      display:grid;place-items:center;font-size:22px;
+      background:#ffd7ef;
+      flex:0 0 auto;
+    }
+    .icon-bubble.green{background:#c8fbd4}
+    .icon-bubble.blue{background:#bff4fb}
+    .icon-bubble.yellow{background:#ffe0a3}
+    .icon-bubble.purple{background:#e5dbff}
+    .kpi small{display:block;color:var(--muted);font-weight:880}
+    .kpi strong{display:block;font-size:25px;line-height:1;font-weight:1000;letter-spacing:-.045em;margin-top:4px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:24px 0 12px}
+    .section-head h3{margin:0;font-size:24px;letter-spacing:-.045em}
+    .cards{display:grid;grid-template-columns:1fr;gap:12px}
+    .class-grid{display:grid;grid-template-columns:1fr;gap:10px}
+    .card{
+      background:rgba(255,253,248,.88);
+      border:1.5px solid var(--line);
+      border-radius:26px;
+      padding:16px;
+      box-shadow:var(--shadow2);
+    }
+    .subject-card{min-height:126px;display:grid;align-content:space-between;gap:14px}
+    .subject-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .subject-title{font-weight:1000;font-size:19px;letter-spacing:-.03em}
+    .subject-score{font-weight:1000;font-size:28px;letter-spacing:-.05em}
+    .bar{height:12px;border-radius:999px;background:#f2ead8;overflow:hidden}
+    .bar span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--pink),#ed70b9)}
+    .student-card{
+      min-height:78px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px;
+      cursor:pointer;
+      transition:.15s transform,.15s box-shadow;
+    }
+    .student-card:hover{transform:translateY(-1px);box-shadow:0 15px 32px rgba(76,51,14,.12)}
+    .student-left{display:flex;align-items:center;gap:12px;min-width:0}
+    .student-name{font-weight:1000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .student-meta{font-size:12px;color:var(--muted);font-weight:850;margin-top:4px}
+    .status{
+      border-radius:999px;
+      padding:7px 11px;
+      font-size:12px;
+      font-weight:1000;
+      white-space:nowrap;
+      background:#e5fbed;
+      color:#14753a;
+      border:1px solid #a6ecc0;
+    }
+    .status.mid{background:#fff3d6;color:#7a5311;border-color:#f2d083}
+    .status.low{background:#fff0f4;color:#a81e42;border-color:#ffc5d2}
+    .panel{
+      background:rgba(255,253,248,.88);
+      border:1.5px solid var(--line);
+      border-radius:28px;
+      padding:16px;
+      box-shadow:var(--shadow2);
+      margin:14px 0;
+    }
+    .field label{display:block;margin:0 0 7px;color:var(--muted);font-size:13px;font-weight:950}
+    .grid-2{display:grid;grid-template-columns:1fr;gap:12px}
+    .teacher-list{display:grid;gap:10px}
+    .teacher-item{
+      background:#fffefa;
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:12px;
+      display:grid;
+      gap:10px;
+    }
+    .teacher-row{display:grid;grid-template-columns:1fr;gap:9px}
+    .task-list{display:grid;gap:10px}
+    .task{
+      display:grid;
+      grid-template-columns:42px 1fr;
+      gap:12px;
+      align-items:start;
+      background:rgba(255,253,248,.88);
+      border:1.5px solid var(--line);
+      border-radius:26px;
+      padding:14px;
+      box-shadow:var(--shadow2);
+    }
+    .task input[type=checkbox]{
+      appearance:none;
+      width:36px;height:36px;
+      border-radius:13px;
+      border:2px solid #d8c591;
+      background:#fffefa;
+      margin:0;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+    }
+    .task input[type=checkbox]:checked{background:linear-gradient(135deg,#2db760,#8bf1a6);border-color:#2db760}
+    .task input[type=checkbox]:checked:after{content:"✓";color:white;font-weight:1000;font-size:23px}
+    .task-title{font-weight:950;line-height:1.25}
+    .task-meta{font-size:12px;color:var(--muted);font-weight:850;margin-top:5px}
+    .table-wrap{overflow:auto;border-radius:24px;border:2px solid var(--line)}
+    table{width:100%;border-collapse:collapse;background:#fffefa;min-width:760px}
+    th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;font-weight:780}
+    th{background:#fff4d5;color:#4a3a18;text-transform:uppercase;font-size:12px;letter-spacing:.055em;font-weight:1000}
+    tr:last-child td{border-bottom:0}
+    .report-progress{display:grid;grid-template-columns:1fr 48px;gap:9px;align-items:center}
+    .notice{
+      padding:14px;
+      border-radius:24px;
+      background:rgba(255,253,248,.82);
+      border:1px solid var(--line);
+      color:var(--muted);
+      font-weight:760;
+      line-height:1.45;
+    }
+    .notice strong{color:var(--ink)}
+    .chart{
+      width:100%;
+      min-height:205px;
+      background:rgba(255,255,255,.62);
+      border:1px solid #f1dfba;
+      border-radius:22px;
+      padding:10px;
+      overflow:hidden;
+    }
+    .svg-chart{width:100%;height:auto;display:block;max-height:310px}
+    .metric-row{display:grid;grid-template-columns:1fr;gap:12px}
+    .student-report-head{display:flex;align-items:center;gap:14px}
+    .student-report-head .avatar{width:74px;height:74px;font-size:34px;border-radius:24px}
+    #infoTextInput{min-height:360px;line-height:1.45}
+    .info-content{
+      white-space:pre-wrap;
+      background:#fff8e7;
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:16px;
+      color:#3d4560;
+      font-weight:760;
+      line-height:1.5;
+    }
+    .storage-actions{display:grid;gap:10px}
+    .file{display:none}
+    .bottom-nav{
+      position:fixed;
+      left:0;right:0;bottom:0;
+      padding:10px 12px calc(10px + var(--safeBottom));
+      background:linear-gradient(180deg,transparent,rgba(251,241,220,.96) 36%);
+      z-index:60;
+      backdrop-filter:blur(14px);
+    }
+    .bottom-inner{
+      max-width:720px;
+      margin:0 auto;
+      background:rgba(255,253,248,.96);
+      border:1px solid var(--line);
+      border-radius:25px;
+      padding:7px;
+      display:grid;
+      gap:6px;
+      box-shadow:0 18px 48px rgba(76,51,14,.15);
+    }
+    .bottom-inner button{
+      min-height:54px;
+      border-radius:18px;
+      box-shadow:none;
+      border-color:transparent;
+      background:transparent;
+      color:var(--muted);
+      padding:5px 3px;
+      font-size:12px;
+      display:grid;
+      place-items:center;
+      gap:1px;
+    }
+    .bottom-inner button span{font-size:20px}
+    .bottom-inner button.active{background:linear-gradient(135deg,var(--pink),#e65caf);color:#fff}
+
+    #reportsScreen .panel, #studentReportScreen .panel{padding:18px}
+    #reportsScreen .welcome, #studentReportScreen .welcome{min-height:132px}
+    #reportsScreen .kpi, #studentReportScreen .kpi{min-height:76px}
+    #reportsScreen .icon-bubble, #studentReportScreen .icon-bubble{width:46px;height:46px;font-size:20px}
+    #teacherInfoEditor{max-width:980px}
+
+    @media print{
+      body{background:white}
+      .side,.top-mobile,.bottom-nav,.welcome-actions,button{display:none!important}
+      .app{margin:0!important;max-width:none!important;padding:0!important}
+      .screen{display:block!important}
+      .screen:not(.print-target){display:none!important}
+      .panel,.card,.welcome{box-shadow:none!important}
+    }
+    @media(min-width:760px){
+      .auth-card{grid-template-columns:1.12fr .88fr;align-items:stretch}
+      .kpis{grid-template-columns:repeat(3,1fr)}
+      .cards{grid-template-columns:repeat(2,1fr)}
+      .class-grid{grid-template-columns:repeat(2,1fr)}
+      .grid-2{grid-template-columns:1fr 1fr}
+      .teacher-row{grid-template-columns:1.1fr .95fr auto;align-items:end}
+      .storage-actions{grid-template-columns:repeat(2,1fr)}
+      .metric-row{grid-template-columns:repeat(3,1fr)}
+    }
+    @media(min-width:1050px){
+      .side{display:block}
+      .app{margin-left:var(--navW);max-width:none;padding:40px 44px 44px}
+      .top-mobile,.bottom-nav{display:none}
+      .welcome{padding:28px 34px;grid-template-columns:1fr auto}
+      .kpis{grid-template-columns:repeat(3,1fr);gap:16px}
+      .cards{grid-template-columns:repeat(3,1fr);gap:16px}
+      .class-grid{grid-template-columns:repeat(3,1fr);gap:14px}
+      .panel{padding:22px}
+    }
+  </style>
+</head>
+<body>
+  <section id="auth" class="auth">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <div class="brand"><div class="brand-mark">📚</div><div><div>Leerlingtaken</div><div class="mini" style="color:#43506d">Taken · voortgang · rapportage</div></div></div>
+        <div>
+          <h1>Welkom bij het Leerlingtaken Systeem</h1>
+          <p>Een premium schooldashboard voor weektaken, leerlingvoortgang en heldere rapportages. Mobile-first en klaar als prototype voor GitHub Pages.</p>
+        </div>
+      </div>
+      <div class="auth-panel">
+        <h2 style="margin:0;letter-spacing:-.04em">Kies een testaccount</h2>
+        <p class="muted" style="margin:7px 0 0">In de echte versie koppelen we dit aan Microsoft-login. Nu simuleren we alvast leerkracht- en leerlingrollen.</p>
+        <div id="loginGrid" class="login-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside id="side" class="side">
+    <div class="brand"><div class="brand-mark">📚</div><div><div>Leerlingtaken</div><div class="mini">Takensysteem</div></div></div>
+    <nav id="sideNav" class="nav"></nav>
+    <div class="side-user">
+      <div class="side-user-top">
+        <div id="sideUserAvatar" class="avatar">👤</div>
+        <div style="min-width:0">
+          <div id="sideUserName" class="side-user-name">Gebruiker</div>
+          <div id="sideUserRole" class="side-user-role">Rol</div>
+        </div>
+      </div>
+      <button class="ghost tiny" onclick="logout()">Uitloggen</button>
+    </div>
+  </aside>
+
+  <div id="layout" class="layout">
+    <div class="app">
+      <header class="top-mobile">
+        <div class="top-card">
+          <div class="top-id">
+            <div class="brand-mark">📚</div>
+            <div style="min-width:0">
+              <div class="top-title">Leerlingtaken</div>
+              <div id="mobileSub" class="top-sub"></div>
+            </div>
+          </div>
+          <div class="user">
+            <div id="userAvatar" class="avatar">👤</div>
+            <div class="user-text">
+              <div class="user-name" id="userName">Gebruiker</div>
+              <div class="user-role" id="userRole">Rol</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="overviewScreen" class="screen">
+        <section class="welcome">
+          <div>
+            <div class="mini" id="greetingLine">Goedemorgen</div>
+            <h1 id="welcomeTitle">Welkom bij Leerlingtaken</h1>
+            <p id="welcomeText">Bekijk hoe de klas de weektaken vandaag oppakt.</p>
+          </div>
+          <div class="welcome-actions">
+            <button class="primary" onclick="switchScreen('tasks')">Taken & leerlingen</button>
+            <button class="ghost" onclick="switchScreen('reports')">Bekijk rapportages</button>
+          </div>
+        </section>
+        <section id="teacherKpis" class="kpis"></section>
+        <div class="section-head">
+          <h3>Weekoverzicht per vak 🎯</h3>
+          <span class="mini">Gemiddelde van de actieve taken</span>
+        </div>
+        <section id="subjectCards" class="cards"></section>
+        <div class="section-head">
+          <h3>Onze leerlingen 🧑‍🏫</h3>
+          <span class="mini">Klik op een leerling voor rapportage</span>
+        </div>
+        <section id="classCards" class="class-grid"></section>
+      </main>
+
+      <main id="tasksScreen" class="screen">
+        <section class="welcome">
+          <div>
+            <div class="mini">Leerkrachtbeheer</div>
+            <h2>Taken & leerlingen</h2>
+            <p>Beheer leerlingen, Microsoft-koppelingen, klasinfo en weektaken. Alleen zichtbaar voor leerkrachten.</p>
+          </div>
+          <button class="primary" onclick="switchScreen('overview')">Terug naar overzicht</button>
+        </section>
+
+        <section class="panel">
+          <div class="grid-2">
+            <div class="field"><label>Klasnaam</label><input id="classNameInput" oninput="setClassName(this.value)"></div>
+            <div class="field"><label>Weeknummer</label><input id="weekInput" type="number" min="1" max="53" oninput="setWeek(this.value)"></div>
+          </div>
+        </section>
+
+        <section class="grid-2">
+          <div class="panel">
+            <div class="section-head" style="margin-top:0"><h3>Leerlingen</h3></div>
+            <div id="teacherStudents" class="teacher-list"></div>
+            <div class="panel" style="box-shadow:none;background:#fff8e8">
+              <div class="field"><label>Nieuwe leerling</label><input id="newStudentName" placeholder="Naam leerling"></div>
+              <div class="field"><label>Microsoft e-mail / UPN</label><input id="newStudentEmail" placeholder="naam@school.nl"></div>
+              <button class="primary" onclick="addStudent()">Leerling toevoegen</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="section-head" style="margin-top:0"><h3>Weektaken</h3></div>
+            <div id="teacherTasks" class="teacher-list"></div>
+            <div class="panel" style="box-shadow:none;background:#fff8e8">
+              <div class="field"><label>Nieuwe taak</label><textarea id="newTaskText" placeholder="Bijv. Lees 20 minuten"></textarea></div>
+              <button class="primary" onclick="addTask()">Taak toevoegen</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <main id="reportsScreen" class="screen">
+        <section class="welcome print-target">
+          <div>
+            <div class="mini">Rapportages</div>
+            <h2>Voortgang van de klas 🚀</h2>
+            <p>Gebruik deze rapportages voor oudergesprekken, weekreflectie of export naar Excel.</p>
+          </div>
+          <div class="welcome-actions">
+            <button class="primary" onclick="exportClassReport()">Excel-export</button>
+            <button class="ghost" onclick="printReport('reportsScreen')">Print / PDF</button>
+          </div>
+        </section>
+        <section class="metric-row" id="reportMetrics"></section>
+        <section class="panel print-target">
+          <div class="section-head" style="margin-top:0"><h3>Gemiddelden per vak</h3></div>
+          <div id="subjectChart" class="chart"></div>
+        </section>
+        <section class="panel print-target">
+          <div class="section-head" style="margin-top:0"><h3>Gemiddeldes per leerling</h3></div>
+          <div id="studentBarChart" class="chart"></div>
+        </section>
+        <section class="panel print-target">
+          <div class="section-head" style="margin-top:0"><h3>Rapportagetabel</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Leerling</th><th>Microsoft account</th><th>Afgerond</th><th>Totaal</th><th>Voortgang</th><th>Status</th></tr></thead>
+              <tbody id="reportRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <main id="studentReportScreen" class="screen">
+        <section class="welcome print-target">
+          <div>
+            <div class="student-report-head">
+              <div id="detailAvatar" class="avatar">👤</div>
+              <div>
+                <div class="mini">Leerlingrapportage</div>
+                <h2 id="detailName">Leerling</h2>
+                <p id="detailMeta">Weekrapport</p>
+              </div>
+            </div>
+          </div>
+          <div class="welcome-actions">
+            <button class="primary" onclick="exportStudentReport()">Export leerling</button>
+            <button class="ghost" onclick="printReport('studentReportScreen')">Print / PDF</button>
+            <button class="ghost" onclick="switchScreen('overview')">Terug</button>
+          </div>
+        </section>
+        <section class="metric-row" id="studentReportMetrics"></section>
+        <section class="panel print-target">
+          <div class="section-head" style="margin-top:0"><h3>Voortgang per vak</h3></div>
+          <div id="studentSubjectChart" class="chart"></div>
+        </section>
+        <section class="grid-2">
+          <section class="panel print-target">
+            <h3>Afgevinkte taken</h3>
+            <div id="studentTaskReport" class="task-list" style="margin-top:12px"></div>
+          </section>
+          <section class="panel print-target">
+            <h3>Notitie leerkracht</h3>
+            <textarea id="studentNote" oninput="setStudentNote(this.value)" placeholder="Bijv. Werkt zelfstandig, extra oefenen met spelling..."></textarea>
+            <p class="mini">Deze notitie is zichtbaar in de leerkrachtrapportage.</p>
+          </section>
+        </section>
+      </main>
+
+      <main id="studentScreen" class="screen">
+        <section class="welcome">
+          <div>
+            <div class="mini" id="studentMini">Mijn week</div>
+            <h2 id="studentTitle">Mijn taken</h2>
+            <p>Je ziet alleen jouw eigen weektaken. Vink aan wat je hebt gedaan.</p>
+          </div>
+          <div class="welcome-actions"><button class="ghost" onclick="switchScreen('info')">Bekijk info</button></div>
+        </section>
+        <section class="kpis">
+          <div class="kpi"><div class="icon-bubble green">✅</div><div><small>Afgerond</small><strong id="studentDone">0</strong></div></div>
+          <div class="kpi"><div class="icon-bubble yellow">📌</div><div><small>Totaal taken</small><strong id="studentTotal">0</strong></div></div>
+          <div class="kpi"><div class="icon-bubble blue">⭐</div><div><small>Voortgang</small><strong id="studentPercent">0%</strong></div></div>
+        </section>
+        <section class="panel">
+          <div class="bar" style="height:16px"><span id="studentBar"></span></div>
+        </section>
+        <section id="studentTasks" class="task-list"></section>
+      </main>
+
+      <main id="infoScreen" class="screen">
+        <section class="welcome">
+          <div>
+            <div class="mini">Informatie</div>
+            <h2 id="infoTitle">Info voor leerlingen</h2>
+            <p>Hier staat alleen informatie die de leerkracht wil tonen.</p>
+          </div>
+        </section>
+        <section class="panel">
+          <div id="studentInfoView" class="info-content"></div>
+        </section>
+        <section id="teacherInfoEditor" class="panel">
+          <div class="section-head" style="margin-top:0">
+            <div>
+              <h3>Info aanpassen</h3>
+              <p class="muted" style="margin:6px 0 0">Deze tekst zien leerlingen op hun info-tab.</p>
+            </div>
+            <span id="infoSaveStatus" class="status">Automatisch opgeslagen</span>
+          </div>
+          <div class="field"><label>Titel</label><input id="infoTitleInput" oninput="setInfoTitle(this.value)"></div>
+          <div class="field"><label>Inhoud</label><textarea id="infoTextInput" rows="20" oninput="setInfoText(this.value)"></textarea></div>
+          <div class="welcome-actions" style="margin-top:12px">
+            <button class="primary" onclick="manualSaveInfo()">Info opslaan</button>
+            <button class="ghost" onclick="switchScreen('info')">Voorbeeld bekijken</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav">
+      <div id="bottomNav" class="bottom-inner"></div>
+    </nav>
+  </div>
+
+<script>
+const STORAGE_KEY="leerlingtaken-v91-data";
+const SESSION_KEY="leerlingtaken-v91-user";
+const clone=o=>JSON.parse(JSON.stringify(o));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const defaultData={
+  className:"Groep 6",
+  weekNumber:22,
+  teacher:{id:"teacher_1",name:"juf Sanne",email:"juf.sanne@school.nl",avatar:"🏫"},
+  infoTitle:"Zo werken onze weektaken",
+  infoText:"Welkom bij de weektaken.\n\n• Open je eigen takenlijst.\n• Vink alleen taken af die je echt hebt gedaan.\n• Vraag hulp als een taak niet lukt.\n• De leerkracht ziet de voortgang en kan nieuwe taken klaarzetten.\n\nSucces deze week!",
+  notes:{},
+  students:[
+    {id:"s1",name:"Amelia de Vries",email:"amelia@school.nl",avatar:"🐼"},
+    {id:"s2",name:"Noah Jansen",email:"noah@school.nl",avatar:"🐢"},
+    {id:"s3",name:"Sofia Bakker",email:"sofia@school.nl",avatar:"🦉"},
+    {id:"s4",name:"Liam van Dijk",email:"liam@school.nl",avatar:"🐘"},
+    {id:"s5",name:"Zara El Amrani",email:"zara@school.nl",avatar:"🦆"},
+    {id:"s6",name:"Ethan de Wit",email:"ethan@school.nl",avatar:"🦄"},
+    {id:"s7",name:"Maya Visser",email:"maya@school.nl",avatar:"🐧"},
+    {id:"s8",name:"Jasper Kim",email:"jasper@school.nl",avatar:"🦕"},
+    {id:"s9",name:"Ava Rossi",email:"ava@school.nl",avatar:"🐨"}
+  ],
+  tasks:[
+    {id:"t1",text:"Lees 20 minuten",active:true,sort:1,subject:"Lezen",icon:"📚"},
+    {id:"t2",text:"Rekenen bladzijde 45",active:true,sort:2,subject:"Rekenen",icon:"🧮"},
+    {id:"t3",text:"Spelling oefenen",active:true,sort:3,subject:"Taal",icon:"✏️"},
+    {id:"t4",text:"Werkboek maken",active:true,sort:4,subject:"Rekenen",icon:"📒"},
+    {id:"t5",text:"Wereldoriëntatie opdracht",active:true,sort:5,subject:"Wereldoriëntatie",icon:"🔬"}
+  ],
+  completions:{
+    s1:{t1:true,t2:true,t3:true,t4:true},
+    s2:{t1:true,t2:true,t3:true},
+    s3:{t1:true,t2:true,t3:true,t4:true,t5:true},
+    s4:{t1:true,t2:true},
+    s5:{t1:true,t2:true,t3:true,t4:true},
+    s6:{t1:true,t3:true,t5:true},
+    s7:{t1:true,t2:true,t3:true,t4:true},
+    s8:{t1:true,t2:true},
+    s9:{t1:true,t2:true,t3:true,t4:true,t5:true}
+  },
+  selectedStudentId:"s1"
+};
+let data=loadData();
+let currentUser=loadSession();
+
+function loadData(){try{return {...clone(defaultData),...(JSON.parse(localStorage.getItem(STORAGE_KEY))||{})}}catch{return clone(defaultData)}}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}
+function loadSession(){try{return JSON.parse(sessionStorage.getItem(SESSION_KEY)||"null")}catch{return null}}
+function setSession(u){currentUser=u;sessionStorage.setItem(SESSION_KEY,JSON.stringify(u))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
+function attr(s){return esc(s).replace(/"/g,"&quot;")}
+function tasks(){return data.tasks.filter(t=>t.active!==false).sort((a,b)=>(a.sort||0)-(b.sort||0))}
+function studentById(id){return data.students.find(s=>s.id===id)}
+function currentStudent(){return currentUser?.role==="student"?studentById(currentUser.studentId):null}
+function doneFor(sid){const m=data.completions[sid]||{};return tasks().reduce((n,t)=>n+(m[t.id]?1:0),0)}
+function pct(done,total){return total?Math.round(done/total*100):0}
+function statusClass(p){return p>=80?"":p>=55?"mid":"low"}
+function statusText(p){return p>=80?"Topper!":p>=55?"Op koers":"Hulp handig"}
+function roleLabel(){return currentUser?.role==="teacher"?"Leerkracht":"Leerling"}
+
+function renderAuth(){
+  const logged=!!currentUser;
+  auth.classList.toggle("hidden",logged);
+  layout.classList.toggle("active",logged);
+  side.classList.toggle("hidden",!logged);
+  if(!logged){
+    loginGrid.innerHTML=[
+      loginRow({role:"teacher",id:data.teacher.id,name:data.teacher.name,email:data.teacher.email,avatar:data.teacher.avatar,label:"Leerkracht"}),
+      ...data.students.map(s=>loginRow({role:"student",id:s.id,name:s.name,email:s.email,avatar:s.avatar,label:"Leerling"}))
+    ].join("");
+  }else{
+    renderApp();
+    if(!document.querySelector(".screen.active")) switchScreen(currentUser.role==="teacher"?"overview":"student");
+  }
+}
+function loginRow(u){
+  return `<div class="login-row"><div class="avatar">${esc(u.avatar)}</div><div><strong>${esc(u.name)}</strong><br><span class="mini">${esc(u.email)}</span><br><span class="pill ${u.role}">${u.label}</span></div><button class="primary" onclick="login('${u.role}','${u.id}')">Open</button></div>`;
+}
+function login(role,id){
+  if(role==="teacher") setSession({role:"teacher",id:data.teacher.id,name:data.teacher.name,email:data.teacher.email,avatar:data.teacher.avatar});
+  else {const s=studentById(id);setSession({role:"student",studentId:s.id,name:s.name,email:s.email,avatar:s.avatar});}
+  renderAuth();
+  switchScreen(role==="teacher"?"overview":"student");
+}
+function logout(){sessionStorage.removeItem(SESSION_KEY);currentUser=null;document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));renderAuth()}
+function navItems(){
+  if(!currentUser)return[];
+  if(currentUser.role==="teacher")return[["overview","Overzicht","🏠"],["tasks","Beheer","📝"],["reports","Rapportages","📊"],["info","Info","💬"]];
+  return[["student","Mijn taken","✅"],["info","Info","💬"]];
+}
+function switchScreen(id){
+  if(currentUser?.role==="student" && !["student","info"].includes(id)) id="student";
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id+"Screen")?.classList.add("active");
+  renderApp();
+  scrollTo({top:0,behavior:"smooth"});
+}
+function currentScreen(){const s=[...document.querySelectorAll(".screen")].find(x=>x.classList.contains("active"));return s?s.id.replace("Screen",""):(currentUser?.role==="teacher"?"overview":"student")}
+function renderNav(){
+  const active=currentScreen(), items=navItems();
+  sideNav.innerHTML=items.map(([id,label,icon])=>`<button class="${id===active?"active":""}" onclick="switchScreen('${id}')">${icon}<span>${label}</span></button>`).join("");
+  const mobileItems=[...items,["logout","Uit","🚪"]];
+  bottomNav.style.gridTemplateColumns=`repeat(${mobileItems.length},1fr)`;
+  bottomNav.innerHTML=mobileItems.map(([id,label,icon])=> id==="logout"
+    ? `<button onclick="logout()"><span>${icon}</span>${label}</button>`
+    : `<button class="${id===active?"active":""}" onclick="switchScreen('${id}')"><span>${icon}</span>${label}</button>`).join("");
+}
+function renderApp(){
+  if(!currentUser)return;
+  const user=currentUser.role==="student"?currentStudent():data.teacher;
+  userAvatar.textContent=user?.avatar||"👤";
+  userName.textContent=user?.name||"Gebruiker";
+  userRole.textContent=roleLabel();
+  if(document.getElementById("sideUserAvatar")){
+    sideUserAvatar.textContent=user?.avatar||"👤";
+    sideUserName.textContent=user?.name||"Gebruiker";
+    sideUserRole.textContent=roleLabel();
+  }
+  mobileSub.textContent=`${data.className} · week ${data.weekNumber}`;
+  renderNav();renderOverview();renderTasks();renderReports();renderStudentReport();renderStudent();renderInfo();
+}
+function renderOverview(){
+  if(currentUser?.role!=="teacher")return;
+  const t=tasks(),total=t.length,assigned=data.students.length*total,done=data.students.reduce((a,s)=>a+doneFor(s.id),0),avg=pct(done,assigned);
+  greetingLine.textContent=`Goedemorgen, ${data.teacher.name}! 👋`;
+  welcomeTitle.textContent=`Welkom bij het Leerlingtaken Systeem`;
+  welcomeText.textContent=`${data.className} · week ${data.weekNumber}. Bekijk hoe de klas de weektaken vandaag oppakt.`;
+  teacherKpis.innerHTML=[kpi("👫","Leerlingen",data.students.length,""),kpi("⭐","Klasgemiddelde",avg+"%","green"),kpi("📌","Actieve taken",t.length,"blue")].join("");
+  subjectCards.innerHTML=subjectSummary().map(x=>`<div class="card subject-card"><div><div class="icon-bubble ${x.cls}">${x.icon}</div></div><div class="subject-top"><div class="subject-title">${esc(x.name)}</div><div class="subject-score">${x.score}%</div></div><div class="bar"><span style="width:${x.score}%"></span></div></div>`).join("")||`<div class="notice">Nog geen taken aangemaakt.</div>`;
+  classCards.innerHTML=data.students.map(s=>{
+    const d=doneFor(s.id),p=pct(d,total);
+    return `<div class="card student-card" onclick="openStudentReport('${s.id}')"><div class="student-left"><div class="avatar">${esc(s.avatar)}</div><div style="min-width:0"><div class="student-name">${esc(s.name)}</div><div class="student-meta">📅 ${p}% · ⭐ ${d}/${total}</div></div></div><div class="status ${statusClass(p)}">${statusText(p)}</div></div>`;
+  }).join("");
+}
+function kpi(icon,label,value,cls){return `<div class="kpi"><div class="icon-bubble ${cls}">${icon}</div><div><small>${label}</small><strong>${value}</strong></div></div>`}
+function subjectSummary(){
+  const res={},cls=["yellow","green","blue","purple"];
+  tasks().forEach(task=>{
+    const key=task.subject||"Taken";
+    res[key]??={name:key,icon:task.icon||"📌",done:0,total:0};
+    data.students.forEach(st=>{res[key].total++;if(data.completions[st.id]?.[task.id])res[key].done++;});
+  });
+  return Object.values(res).map((s,i)=>({...s,score:pct(s.done,s.total),cls:cls[i%cls.length]}));
+}
+function renderTasks(){
+  if(currentUser?.role!=="teacher")return;
+  classNameInput.value=data.className;weekInput.value=data.weekNumber;
+  teacherStudents.innerHTML=data.students.map(s=>`<div class="teacher-item"><div class="teacher-row"><div class="field"><label>Naam</label><input value="${attr(s.name)}" oninput="updateStudent('${s.id}','name',this.value)"></div><div class="field"><label>Microsoft account</label><input value="${attr(s.email)}" oninput="updateStudent('${s.id}','email',this.value)"></div><div class="field"><label>Avatar</label><select onchange="updateStudent('${s.id}','avatar',this.value)">${["🐼","🐢","🦉","🐘","🦆","🦄","🐧","🦕","🐨","👦","👧","⭐","📘"].map(a=>`<option ${a===s.avatar?"selected":""}>${a}</option>`).join("")}</select></div></div><button class="danger tiny" onclick="removeStudent('${s.id}')">Verwijder leerling</button></div>`).join("");
+  teacherTasks.innerHTML=tasks().map((t,i)=>`<div class="teacher-item"><div class="field"><label>Taak ${i+1}</label><textarea oninput="updateTask('${t.id}','text',this.value)">${esc(t.text)}</textarea></div><div class="teacher-row"><div class="field"><label>Vak / categorie</label><input value="${attr(t.subject||"Taken")}" oninput="updateTask('${t.id}','subject',this.value)"></div><div class="field"><label>Icoon</label><input value="${attr(t.icon||"📌")}" oninput="updateTask('${t.id}','icon',this.value)"></div><button class="danger" onclick="removeTask('${t.id}')">Verwijder</button></div></div>`).join("");
+}
+function renderReports(){
+  if(currentUser?.role!=="teacher")return;
+  const t=tasks(),total=t.length,assigned=data.students.length*total,done=data.students.reduce((a,s)=>a+doneFor(s.id),0),avg=pct(done,assigned);
+  reportMetrics.innerHTML=[kpi("🎯","Klasgemiddelde",avg+"%","green"),kpi("✅","Afgerond",done,"blue"),kpi("📌","Toegewezen",assigned,"yellow")].join("");
+  subjectChart.innerHTML=svgLineChart(subjectSummary());
+  studentBarChart.innerHTML=svgBarChart(data.students.map(s=>({label:s.name,value:pct(doneFor(s.id),total)})));
+  reportRows.innerHTML=data.students.map(s=>{const d=doneFor(s.id),p=pct(d,total);return `<tr><td>${esc(s.name)}</td><td>${esc(s.email)}</td><td>${d}</td><td>${total}</td><td><div class="report-progress"><div class="bar"><span style="width:${p}%"></span></div><strong>${p}%</strong></div></td><td><span class="status ${statusClass(p)}">${statusText(p)}</span></td></tr>`}).join("");
+}
+function svgLineChart(series){
+  const w=820,h=205,padL=38,padR=24,padT=24,padB=30,colors=["#d94f9f","#de9600","#159dc2","#7566d9"];
+  if(!series.length)return `<div class="notice">Nog geen data.</div>`;
+  const plotW=w-padL-padR, plotH=h-padT-padB;
+  const yFor=v=>padT+(100-v)*plotH/100;
+  const xFor=i=>padL+i*plotW/3;
+  const grid=[0,25,50,75,100].map(v=>`<line x1="${padL}" y1="${yFor(v)}" x2="${w-padR}" y2="${yFor(v)}" stroke="#eadfcb" stroke-dasharray="4 5"/><text x="8" y="${yFor(v)+4}" font-size="11" fill="#66708a">${v}</text>`).join("");
+  const lines=series.map((s,i)=>{
+    const c=colors[i%colors.length];
+    const base=s.score;
+    const pts=[Math.max(0,base-6),Math.max(0,base-2),base,Math.min(100,base+3)].map((v,idx)=>`${xFor(idx)},${yFor(v)}`).join(" ");
+    return `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.5"/><circle cx="${xFor(3)}" cy="${yFor(Math.min(100,base+3))}" r="4" fill="#fff" stroke="${c}" stroke-width="2.5"/><text x="${xFor(3)-68}" y="${yFor(Math.min(100,base+3))-9}" font-size="11" fill="${c}">${esc(s.name)} ${s.score}%</text>`;
+  }).join("");
+  return `<svg class="svg-chart" viewBox="0 0 ${w} ${h}" role="img">${grid}<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="#9aa8a9"/><line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="#9aa8a9"/>${lines}<text x="${padL}" y="${h-8}" font-size="11" fill="#66708a">Blok 1</text><text x="${xFor(1)-16}" y="${h-8}" font-size="11" fill="#66708a">Blok 2</text><text x="${xFor(2)-16}" y="${h-8}" font-size="11" fill="#66708a">Blok 3</text><text x="${xFor(3)-16}" y="${h-8}" font-size="11" fill="#66708a">Blok 4</text></svg>`;
+}
+function svgBarChart(items){
+  const w=820,h=235,padL=38,padR=22,padT=24,padB=44;
+  if(!items.length)return `<div class="notice">Nog geen data.</div>`;
+  const sorted=[...items].sort((a,b)=>b.value-a.value);
+  const plotW=w-padL-padR, plotH=h-padT-padB;
+  const bucket=plotW/Math.max(1,sorted.length);
+  const barW=Math.min(48, Math.max(22,bucket*.58));
+  const yFor=v=>padT+(100-v)*plotH/100;
+  const grid=[0,25,50,75,100].map(v=>`<line x1="${padL}" y1="${yFor(v)}" x2="${w-padR}" y2="${yFor(v)}" stroke="#eadfcb" stroke-dasharray="4 5"/><text x="8" y="${yFor(v)+4}" font-size="11" fill="#66708a">${v}</text>`).join("");
+  const bars=sorted.map((it,i)=>{
+    const x=padL+i*bucket+(bucket-barW)/2, y=yFor(it.value), bh=(it.value)*plotH/100;
+    const label=String(it.label).split(" ")[0];
+    return `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="8" fill="#d94f9f"/><text x="${x+barW/2}" y="${Math.max(14,y-7)}" font-size="11" fill="#111936" text-anchor="middle">${it.value}%</text><text x="${x+barW/2}" y="${h-13}" font-size="11" fill="#66708a" text-anchor="middle" transform="rotate(-24 ${x+barW/2} ${h-13})">${esc(label)}</text>`;
+  }).join("");
+  return `<svg class="svg-chart" viewBox="0 0 ${w} ${h}" role="img">${grid}<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="#9aa8a9"/><line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="#9aa8a9"/>${bars}</svg>`;
+}
+function openStudentReport(id){data.selectedStudentId=id;save();switchScreen("studentReport")}
+function renderStudentReport(){
+  if(currentUser?.role!=="teacher")return;
+  const s=studentById(data.selectedStudentId)||data.students[0]; if(!s)return;
+  const t=tasks(),done=doneFor(s.id),p=pct(done,t.length);
+  detailAvatar.textContent=s.avatar;detailName.textContent=s.name;detailMeta.textContent=`${data.className} · week ${data.weekNumber} · ${s.email}`;
+  studentReportMetrics.innerHTML=[kpi("⭐","Gemiddelde",p+"%",statusClass(p)===""?"green":statusClass(p)),kpi("✅","Afgerond",done,"blue"),kpi("📌","Totaal",t.length,"yellow")].join("");
+  studentSubjectChart.innerHTML=svgBarChart(subjectScoresForStudent(s.id).map(x=>({label:x.name,value:x.score})));
+  studentTaskReport.innerHTML=t.map((task,i)=>{const checked=!!data.completions[s.id]?.[task.id];return `<div class="task"><div style="font-size:28px">${checked?"✅":"⬜"}</div><div><div class="task-title">${esc(task.icon||"📌")} ${esc(task.text)}</div><div class="task-meta">Taak ${i+1} · ${esc(task.subject||"Taken")} · ${checked?"afgerond":"nog open"}</div></div></div>`}).join("");
+  studentNote.value=data.notes?.[s.id]||"";
+}
+function subjectScoresForStudent(sid){
+  const res={};
+  tasks().forEach(task=>{const key=task.subject||"Taken";res[key]??={name:key,total:0,done:0};res[key].total++;if(data.completions[sid]?.[task.id])res[key].done++;});
+  return Object.values(res).map(x=>({...x,score:pct(x.done,x.total)}));
+}
+function setStudentNote(v){data.notes??={};data.notes[data.selectedStudentId]=v;save()}
+function renderStudent(){
+  if(currentUser?.role!=="student")return;
+  const s=currentStudent();if(!s)return;
+  const t=tasks(),done=doneFor(s.id),p=pct(done,t.length);
+  studentMini.textContent=`${data.className} · week ${data.weekNumber}`;
+  studentTitle.textContent=`Hoi ${s.name}!`;
+  studentDone.textContent=done;studentTotal.textContent=t.length;studentPercent.textContent=p+"%";studentBar.style.width=p+"%";
+  studentTasks.innerHTML=t.length?t.map((task,i)=>{const checked=!!data.completions[s.id]?.[task.id];return `<label class="task"><input type="checkbox" ${checked?"checked":""} onchange="toggleTask('${task.id}',this.checked)"><div><div class="task-title">${esc(task.icon||"📌")} ${esc(task.text)}</div><div class="task-meta">Taak ${i+1} · ${checked?"afgerond":"nog open"}</div></div></label>`}).join(""):`<div class="notice">Er zijn nog geen taken voor deze week.</div>`;
+}
+function renderInfo(){
+  infoTitle.textContent=data.infoTitle||"Info voor leerlingen";
+  studentInfoView.textContent=data.infoText||"";
+  teacherInfoEditor.classList.toggle("hidden",currentUser?.role!=="teacher");
+  if(currentUser?.role==="teacher"){infoTitleInput.value=data.infoTitle||"";infoTextInput.value=data.infoText||"";}
+}
+function showInfoSaved(){
+  const el=document.getElementById("infoSaveStatus");
+  if(!el)return;
+  el.textContent="Opgeslagen";
+  el.className="status";
+  clearTimeout(window.__infoSaveTimer);
+  window.__infoSaveTimer=setTimeout(()=>{el.textContent="Automatisch opgeslagen";},1200);
+}
+function manualSaveInfo(){
+  data.infoTitle=document.getElementById("infoTitleInput")?.value || data.infoTitle || "";
+  data.infoText=document.getElementById("infoTextInput")?.value || data.infoText || "";
+  save();
+  showInfoSaved();
+  renderInfo();
+}
+function setInfoTitle(v){data.infoTitle=v;save();showInfoSaved();renderInfo()}
+function setInfoText(v){data.infoText=v;save();showInfoSaved();renderInfo()}
+function setClassName(v){data.className=v.trim()||"Klas";save();renderApp()}
+function setWeek(v){data.weekNumber=Math.max(1,Math.min(53,Number(v||1)));save();renderApp()}
+function updateStudent(id,field,value){const s=studentById(id);if(!s)return;s[field]=value;if(currentUser?.studentId===id){currentUser.name=s.name;currentUser.email=s.email;currentUser.avatar=s.avatar;sessionStorage.setItem(SESSION_KEY,JSON.stringify(currentUser));}save();renderApp()}
+function addStudent(){const name=newStudentName.value.trim();if(!name)return alert("Vul een naam in.");const s={id:"s_"+uid(),name,email:newStudentEmail.value.trim(),avatar:"🐼"};data.students.push(s);data.completions[s.id]={};newStudentName.value="";newStudentEmail.value="";save();renderApp()}
+function removeStudent(id){if(data.students.length<=1)return alert("Minimaal één leerling nodig.");const s=studentById(id);if(!confirm(`${s?.name||"Leerling"} verwijderen?`))return;data.students=data.students.filter(x=>x.id!==id);delete data.completions[id];save();renderApp()}
+function updateTask(id,field,value){const t=data.tasks.find(x=>x.id===id);if(!t)return;t[field]=value;save();renderApp()}
+function addTask(){const text=newTaskText.value.trim();if(!text)return alert("Vul een taak in.");data.tasks.push({id:"t_"+uid(),text,active:true,sort:Date.now(),subject:"Taken",icon:"📌"});newTaskText.value="";save();renderApp()}
+function removeTask(id){if(!confirm("Taak verwijderen? Deze telt dan niet meer mee."))return;const t=data.tasks.find(x=>x.id===id);if(t)t.active=false;Object.keys(data.completions).forEach(sid=>delete data.completions[sid][id]);save();renderApp()}
+function toggleTask(taskId,checked){const s=currentStudent();if(!s)return;data.completions[s.id]??={};if(checked)data.completions[s.id][taskId]=true;else delete data.completions[s.id][taskId];save();renderApp()}
+function exportClassReport(){
+  const rows=[["Leerling","Email","Afgerond","Totaal","Voortgang","Status"],...data.students.map(s=>{const total=tasks().length,d=doneFor(s.id),p=pct(d,total);return [s.name,s.email,d,total,p+"%",statusText(p)]})];
+  downloadTable(rows,`leerlingtaken-klasrapport-week-${data.weekNumber}.xls`);
+}
+function exportStudentReport(){
+  const s=studentById(data.selectedStudentId);if(!s)return;
+  const rows=[["Leerling",s.name],["Email",s.email],["Week",data.weekNumber],[],["Taak","Vak","Status"],...tasks().map(t=>[t.text,t.subject||"Taken",data.completions[s.id]?.[t.id]?"Afgerond":"Open"])];
+  downloadTable(rows,`leerlingtaken-${s.name.replace(/\s+/g,"-")}-week-${data.weekNumber}.xls`);
+}
+function downloadTable(rows,filename){
+  const table=`<table>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+  const blob=new Blob([`<html><meta charset="utf-8">${table}</html>`],{type:"application/vnd.ms-excel"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();URL.revokeObjectURL(a.href);
+}
+function printReport(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("print-target"));
+  document.getElementById(id)?.classList.add("print-target");
+  window.print();
+}
+renderAuth();
+</script>
+</body>
+</html>
